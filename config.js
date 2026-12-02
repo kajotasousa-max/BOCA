@@ -27,6 +27,14 @@ window.APP_CONFIG = {
   /* Operadores (lista do campo Operador na Produção) */
   operadores: ['Gabriel', 'Igor', 'Matheus', 'Danilo', 'Warley', 'Gladistone', 'Lenice'],
 
+  /* Símbolo de cada sabor (pode ser trocado na planilha: aba Cadastros, coluna C) */
+  icones: {
+    'Água de coco': '🥥', 'Morango': '🍓', 'Maracujá': '💛', 'Maçã Verde': '🍏',
+    'Bob': '🍬', 'Melancia': '🍉', 'Limão': '🍋‍🟩', 'Laranja': '🍊',
+    'Limão com sal': '🧂', 'Frutas cítricas': '🍋', 'Frutas vermelhas': '🍒',
+    'Abacaxi': '🍍', 'Brasil': '🇧🇷'
+  },
+
   /* Cores dos sabores (o nome da esquerda é o da aba Cadastros, sem o "S.01 - ") */
   cores: {
     'Água de coco': '#E8DCC4', 'Morango': '#E74C3C', 'Maracujá': '#F4C724', 'Maçã Verde': '#8BC34A',

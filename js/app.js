@@ -14,6 +14,12 @@ const agoraHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad
 const brData = iso => iso ? iso.split('-').reverse().join('/') : '';
 const curto = s => String(s || '').replace(/^S\.\d+\s*-\s*/, '');
 const cor = s => (CFG.cores || {})[curto(s)] || '#9AA8B8';
+/** Símbolo do sabor: o da planilha (Cadastros, coluna C) ou o do config.js; sem símbolo = 🧊. */
+const simbolo = s => {
+  const p = state && state.painel && state.painel.sabores && state.painel.sabores.find(x => x.nome === s);
+  return (p && p.icone) || (CFG.icones || {})[curto(s)] || '🧊';
+};
+const ico = s => `<span class="fico" style="--c:${cor(s)}">${simbolo(s)}</span>`;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const hmMin = hm => { if (!hm) return null; const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
@@ -200,7 +206,7 @@ function barrasHTML(p) {
   const max = Math.max(p.cheio * 1.25, ...p.sabores.map(s => s.estoque));
   return p.sabores.map(s => `
     <div class="sbar">
-      <div class="nm"><span class="dot" style="background:${cor(s.nome)}"></span>${esc(curto(s.nome))}</div>
+      <div class="nm">${ico(s.nome)}${esc(curto(s.nome))}</div>
       <div class="bar"><div class="fill" style="width:${Math.min(100, s.estoque / max * 100)}%;background:${SIT[s.situacao].c}"></div>
         <div class="meta" style="left:${p.cheio / max * 100}%"></div></div>
       <div class="q num">${fmtCx(s.estoque)}<small>${s.ciclos ? '▶ ' + s.ciclos + ' ciclo' + (s.ciclos > 1 ? 's' : '') : SIT[s.situacao].t}</small></div>
@@ -260,7 +266,7 @@ const diaP = () => state.dias[dataProducao()] || { ciclos: [], vendas: [], ajust
 
 function chips(el, onPick, extra) {
   el.innerHTML = state.painel.sabores.map(s => `
-    <button type="button" class="fchip" data-s="${esc(s.nome)}"><span class="dot" style="background:${cor(s.nome)}"></span>
+    <button type="button" class="fchip" data-s="${esc(s.nome)}">${ico(s.nome)}
       <span>${esc(curto(s.nome))}${extra ? `<small>${extra(s)}</small>` : ''}</span></button>`).join('');
   el.onclick = e => { const b = e.target.closest('.fchip'); if (b) onPick(b.dataset.s); };
 }
@@ -360,7 +366,7 @@ function renderProducao() {
       const d = durMin(c.startTime, c.endTime);
       const p = d != null && state.cfg.std ? (d - state.cfg.std) / state.cfg.std * 100 : null;
       return `<tr><td class="num">${esc(c.startTime || '—')}<br><small style="color:var(--ink-3)">→ ${esc(c.endTime)}</small></td>
-        <td><span class="dot" style="background:${cor(c.flavor)}"></span> ${esc(curto(c.flavor))}</td>
+        <td>${ico(c.flavor)} ${esc(curto(c.flavor))}</td>
         <td class="r num">${c.qty}</td><td class="r num"><b>${c.caixas}</b></td>
         <td class="r num">${d == null ? '—' : d + ' min'}</td>
         <td class="r num ${p == null ? '' : p <= 5 ? 'ok-t' : p <= 20 ? 'warn-t' : 'err-t'}">${p == null ? '—' : (p > 0 ? '+' : '') + p.toFixed(0) + '%'}</td>
@@ -407,7 +413,7 @@ function renderResumo() {
   ciclos.forEach(c => { por[c.flavor] = (por[c.flavor] || 0) + (c.caixas || 0); });
   const max = Math.max(1, ...Object.values(por));
   $('#r-sabores').innerHTML = Object.keys(por).sort((a, b) => por[b] - por[a]).map(s => `
-    <div class="fbar"><div><span class="dot" style="background:${cor(s)}"></span> ${esc(curto(s))}</div>
+    <div class="fbar"><div>${ico(s)} ${esc(curto(s))}</div>
       <div class="bar"><div style="width:${por[s] / max * 100}%;background:${cor(s)}"></div></div><div class="n num">${por[s]} cx</div></div>`).join('')
     || '<div class="empty">Nada produzido ainda.</div>';
 }
@@ -460,7 +466,7 @@ function renderVendas() {
   // vendas desfeitas (negativas) não podem ser desfeitas de novo
   $('#v-lista').innerHTML = !vendas.length ? '<div class="empty">Nenhuma venda lançada hoje.</div>' : `
     <table class="t"><thead><tr><th>Hora</th><th>Sabor</th><th class="r">Qtd</th><th></th></tr></thead><tbody>
-    ${vendas.map(v => `<tr><td class="num">${esc(v.hora)}</td><td><span class="dot" style="background:${cor(v.sabor)}"></span> ${esc(curto(v.sabor))}</td>
+    ${vendas.map(v => `<tr><td class="num">${esc(v.hora)}</td><td>${ico(v.sabor)} ${esc(curto(v.sabor))}</td>
       <td class="r num ${v.caixas < 0 ? 'err-t' : ''}"><b>${fmtCx(v.caixas)}</b>${v.caixas < 0 ? ' <small>(desfeita)</small>' : ''}</td>
       <td>${v.caixas > 0 ? `<button class="link" data-estorno="${esc(v.sabor)}" data-cx="${v.caixas}">desfazer</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
@@ -507,7 +513,7 @@ function renderHistorico() {
     </tbody></table>`;
   const ps = p.porSabor, nomes = Object.keys(ps).sort((a, b) => ps[b].vendido - ps[a].vendido);
   $('#h-sabores').innerHTML = !nomes.length ? '<div class="empty">Sem movimento no período.</div>' : `<table class="t"><thead><tr><th>Sabor</th><th class="r">Produzido</th><th class="r">Vendido</th><th class="r">Diferença</th></tr></thead><tbody>
-    ${nomes.map(n => { const s = ps[n], d = s.produzido - s.vendido; return `<tr><td><span class="dot" style="background:${cor(n)}"></span> ${esc(curto(n))}</td><td class="r num">${s.produzido} cx</td><td class="r num">${fmtCx(s.vendido)}</td><td class="r num ${d < 0 ? 'err-t' : ''}">${d > 0 ? '+' : ''}${fmtCx(d)}</td></tr>`; }).join('')}</tbody></table>`;
+    ${nomes.map(n => { const s = ps[n], d = s.produzido - s.vendido; return `<tr><td>${ico(n)} ${esc(curto(n))}</td><td class="r num">${s.produzido} cx</td><td class="r num">${fmtCx(s.vendido)}</td><td class="r num ${d < 0 ? 'err-t' : ''}">${d > 0 ? '+' : ''}${fmtCx(d)}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 async function verDia(data) {
@@ -522,7 +528,7 @@ async function verDia(data) {
       ...d.ajustes.map(a => ({ h: '', t: '🔧 Ajuste', s: a.sabor, cx: (a.caixas > 0 ? '+' : '') + a.caixas, o: a.motivo }))
     ].sort((a, b) => (a.h || '99').localeCompare(b.h || '99'));
     $('#h-detalhe').innerHTML = (!linhas.length ? '<div class="empty">Nada lançado neste dia.</div>' : `<table class="t"><thead><tr><th>Hora</th><th>O quê</th><th>Sabor</th><th class="r">Estoque</th><th>Obs.</th></tr></thead><tbody>
-      ${linhas.map(l => `<tr><td class="num">${esc(l.h || '—')}</td><td>${l.t}</td><td><span class="dot" style="background:${cor(l.s)}"></span> ${esc(curto(l.s))}</td>
+      ${linhas.map(l => `<tr><td class="num">${esc(l.h || '—')}</td><td>${l.t}</td><td>${ico(l.s)} ${esc(curto(l.s))}</td>
         <td class="r num ${l.cx.startsWith('-') ? 'err-t' : 'ok-t'}"><b>${/[a-z]/.test(l.cx) ? l.cx : l.cx + ' cx'}</b></td><td><small>${esc(l.o)}</small></td></tr>`).join('')}</tbody></table>`)
       + `<div class="cycle-preview">Desperdício: <b>${d.perda.jarMl} ml</b> na jarra · <b>${d.perda.powderG} g</b> de pó</div>`;
     $('#h-detalhe-sec').scrollIntoView({ behavior: 'smooth' });

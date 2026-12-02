@@ -21,7 +21,7 @@
  *   O painel (estoque) abre sem senha: é o que aparece no monitor da fábrica.
  */
 
-const VERSAO = '1.3.0';
+const VERSAO = '1.4.0';
 const PLANILHA_ID = '1XRadgrQiI6JKQEU4ubK0jzzfZVl21cxNRnnf_sksGyU';
 const UN_POR_CAIXA = 30;
 const CAIXAS_POR_CICLO = 10;      // 19 formas × 16 un ≈ 304 un ≈ 10 cx
@@ -270,6 +270,13 @@ function operadores_() {
   return planilha_().getSheetByName('Cadastros').getRange('L5:L60').getValues()
     .map(r => String(r[0]).trim()).filter(String);
 }
+/** Símbolo (emoji) de cada sabor: aba Cadastros, coluna C. */
+function icones_() {
+  const m = {};
+  planilha_().getSheetByName('Cadastros').getRange('C5:J34').getValues()
+    .forEach(r => { const n = String(r[7]).trim(), e = String(r[0]).trim(); if (n && e) m[n] = e; });
+  return m;
+}
 function sabores_() {
   return planilha_().getSheetByName('Cadastros').getRange('J5:J34').getValues()
     .map(r => String(r[0]).trim()).filter(String);
@@ -305,7 +312,8 @@ function painel_() {
   const cheio = Number(planilha_().getSheetByName('VENDAS').getRange('D3').getValue()) || 39;
   const hoje = hojeIso_();
   const s = {};
-  sabores_().forEach(n => { s[n] = { nome: n, estoque: cheio, produzidoHoje: 0, vendidoHoje: 0, ciclosHoje: 0 }; });
+  const ic = icones_();
+  sabores_().forEach(n => { s[n] = { nome: n, icone: ic[n] || '', estoque: cheio, produzidoHoje: 0, vendidoHoje: 0, ciclosHoje: 0 }; });
   bloco_(sh, 'producao').forEach(r => {
     const x = s[r[2]]; if (!x) return;
     const cx = Number(r[4]) || 0;
