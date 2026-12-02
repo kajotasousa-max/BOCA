@@ -1,6 +1,6 @@
 # Boca Gelada — Produção, Estoque e Vendas
 
-Sistema web da fábrica de gelo saborizado Boca Gelada. O operador aponta cada ciclo no celular, o vendedor lança as vendas, e o estoque de cada sabor sobe e desce na hora. O monitor da fábrica mostra o que precisa produzir.
+Sistema web da fábrica de gelo saborizado Boca Gelada. O operador aponta cada ciclo no celular, o vendedor lança as vendas, e o estoque de cada sabor sobe e desce na hora.
 
 Roda em qualquer navegador, sem instalação. O site é estático (GitHub Pages) e os dados ficam na planilha Google **PRODUÇÃO BOCA GELADA**, aba **HISTÓRICO**, por meio do Apps Script.
 
@@ -8,11 +8,10 @@ Roda em qualquer navegador, sem instalação. O site é estático (GitHub Pages)
 
 | Aba | Quem usa | O que faz |
 |---|---|---|
-| 📦 **Estoque** | todos | Barras por sabor (traço = cheio), "produzir N ciclos, começar por…", ocupação dos freezers, ajuste de estoque (só escritório) |
+| 📦 **Estoque** | todos | Barras por sabor (traço = cheio), "produzir N ciclos, começar por…", ocupação dos freezers, ajuste de estoque |
 | 🏭 **Produção** | operador | Gestão Diária: sabor, formas (19 = cheio), hora início/fim, observação, desperdício (jarra e pó), resumo do dia |
 | 💰 **Vendas** | escritório | Toca no sabor, escolhe as caixas, lança. "Desfazer" devolve ao estoque |
 | 📅 **Histórico** | escritório | Gráfico produzido × vendido por dia, detalhes de qualquer dia, totais por sabor, CSV |
-| 📺 **Monitor** (`#tv`) | fábrica | Tela cheia escura para a TV, sem senha, atualiza a cada 30 s |
 
 ## Regras
 
@@ -24,7 +23,7 @@ Roda em qualquer navegador, sem instalação. O site é estático (GitHub Pages)
 ## Estrutura
 
 ```
-index.html            página única (todas as telas e o monitor)
+index.html            página única (todas as telas)
 config.js             link do Apps Script, máquina, capacidade, cores dos sabores
 css/styles.css
 js/app.js
@@ -33,14 +32,8 @@ docs/                 instalação e contrato da API
 testes/               backend simulado e teste de ponta a ponta (Playwright)
 ```
 
-## Senhas
+## Acesso
 
-Menu **Boca Gelada** na planilha:
-
-- **Escritório**: tudo.
-- **Operador**: só aponta produção e desperdício (e vê o estoque).
-- O monitor (`#tv`) abre sem senha: só mostra o estoque.
-
-O Apps Script guarda só o hash da senha. Cada aparelho digita uma vez; **sair** esquece.
+Sem senha: quem abre o link usa todas as abas.
 
 Instalação passo a passo: [docs/INSTALACAO.md](docs/INSTALACAO.md).

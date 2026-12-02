@@ -6,30 +6,16 @@
 <meta name="theme-color" content="#0F1B2A" />
 <title>Boca Gelada — Produção e Estoque</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="css/styles.css?v=3" />
+<link rel="stylesheet" href="css/styles.css?v=4" />
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
-<div class="login" id="login" hidden>
-  <div class="box">
-    <h1>🧊 Boca <span>Gelada</span></h1>
-    <p>Digite a senha uma vez. O celular guarda e não pede de novo.</p>
-    <div class="field">
-      <label>Senha</label>
-      <input type="password" id="senha" autocomplete="current-password" inputmode="text" />
-    </div>
-    <div class="actions"><button class="btn big" id="entrar">Entrar</button></div>
-    <div class="erro" id="login-erro"></div>
-  </div>
-</div>
-
-<div class="wrap" id="app" hidden>
+<div class="wrap" id="app">
   <header class="top">
     <h1>🧊 Boca <span>Gelada</span></h1>
     <div class="meta">
-      <span id="perfil"></span> <span class="badge" id="pendentes" hidden></span><br/>
-      <span id="status" class="num">—</span> · <button id="sair">sair</button>
+      <span class="badge" id="pendentes" hidden></span><br/>
+      <span id="status" class="num">—</span>
     </div>
   </header>
 
@@ -65,8 +51,7 @@
           <div class="field"><label>Caixas (+ entra / − sai)</label><input type="number" id="aj-cx" step="1" placeholder="-3" /></div>
           <div class="field"><label>Motivo</label><input type="text" id="aj-motivo" placeholder="Ex: contagem 25/11" /></div>
         </div>
-        <div class="actions"><button class="btn" id="aj-salvar">Lançar ajuste</button>
-          <a class="link" href="#tv" target="_blank">abrir tela do monitor ↗</a></div>
+        <div class="actions"><button class="btn" id="aj-salvar">Lançar ajuste</button></div>
       </div>
     </section>
   </div>
@@ -201,25 +186,9 @@
   </div>
 </div>
 
-<!-- ============ MONITOR (TV) ============ -->
-<div class="wrap" id="tv" hidden>
-  <div class="tv-top">
-    <h1>🧊 Boca <span>Gelada</span></h1>
-    <div class="relogio num" id="tv-hora">--:--<small id="tv-atual">—</small></div>
-  </div>
-  <div id="tv-produzir" class="produzir">—</div>
-  <div class="tv-kpis">
-    <div><span>Estoque</span><b class="num" id="tv-total">—</b></div>
-    <div><span>Produzido hoje</span><b class="num" id="tv-prod">—</b></div>
-    <div><span>Vendido hoje</span><b class="num" id="tv-vend">—</b></div>
-    <div><span>Freezers</span><b class="num" id="tv-ocup">—</b></div>
-  </div>
-  <div id="tv-barras" style="margin-top:14px"></div>
-</div>
-
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

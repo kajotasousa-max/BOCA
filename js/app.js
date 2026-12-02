@@ -1,7 +1,7 @@
 /* =====================================================================
    BOCA GELADA — Produção, Estoque e Vendas
    Tudo é gravado na planilha (aba HISTÓRICO) pelo Apps Script.
-   O celular só guarda: senha, nome do operador, turno, configurações
+   O celular só guarda: nome do operador, turno, configurações
    e a fila de apontamentos feitos sem internet.
    ===================================================================== */
 const CFG = window.APP_CONFIG;
@@ -30,7 +30,7 @@ const local = {
 
 /* ---------- estado ---------- */
 const state = {
-  senha: local.get('senha', ''),
+  senha: '',
   nivel: null,
   painel: null,
   dias: {},                                   // data → { ciclos, vendas, ajustes, perda }
@@ -113,47 +113,15 @@ async function enviarFila() {
 }
 
 /* =====================================================================
-   ENTRADA: monitor (#tv), login ou app
+   ENTRADA: abre direto, sem senha
    ===================================================================== */
-async function iniciar() {
-  if (location.hash === '#tv') return iniciarTV();
-  $('#entrar').onclick = entrar;
-  $('#senha').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
-  $('#sair').onclick = () => { if (confirm('Sair deste aparelho? Vai pedir a senha de novo.')) sair(); };
-  if (CFG.api.indexOf('http') !== 0) { $('#login').hidden = false; $('#login-erro').textContent = 'Falta colocar o link do Apps Script no config.js.'; return; }
-  try {
-    const j = await apiGet('nivel');
-    state.nivel = j.nivel;
-    abrirApp();
-  } catch (e) {
-    if (e.message === 'senha') return;
-    if (state.senha) { state.nivel = local.get('nivel', 'operador'); abrirApp(); status('sem internet ⚠'); }
-    else { $('#login').hidden = false; $('#login-erro').textContent = 'Sem conexão com a planilha.'; }
-  }
+function iniciar() {
+  state.nivel = 'livre';
+  if (CFG.api.indexOf('http') !== 0) { status('falta o link da planilha no config.js ⚠'); return; }
+  abrirApp();
 }
-async function entrar() {
-  const s = $('#senha').value.trim();
-  if (!s) return;
-  $('#entrar').disabled = true; $('#login-erro').textContent = '';
-  state.senha = s;
-  try {
-    const j = await apiGet('nivel');
-    local.set('senha', s); local.set('nivel', j.nivel);
-    state.nivel = j.nivel;
-    $('#login').hidden = true;
-    abrirApp();
-  } catch (e) {
-    state.senha = '';
-    $('#login').hidden = false;
-    $('#login-erro').textContent = e.message === 'senha' ? 'Senha errada.' : 'Sem conexão. Tente de novo.';
-  }
-  $('#entrar').disabled = false;
-}
-function sair(senhaRecusada) {
-  state.senha = ''; local.del('senha'); local.del('nivel');
-  $('#app').hidden = true; $('#login').hidden = false;
-  $('#senha').value = '';
-  $('#login-erro').textContent = senhaRecusada ? 'Senha não aceita. Digite de novo.' : '';
+function sair() {
+  toast('⚠ A planilha ainda tem senha. Na planilha: menu Boca Gelada › Remover todas as senhas.', true);
 }
 
 const escritorio = () => state.nivel === 'escritorio' || state.nivel === 'livre';
@@ -163,8 +131,7 @@ function abrirApp() {
   local.set('nivel', state.nivel);
   if (aberto) { $('#app').hidden = false; $$('[data-esc]').forEach(el => { el.hidden = !escritorio(); }); irPara(escritorio() ? state.tab : 'producao'); atualizar(); return; }
   aberto = true;
-  $('#login').hidden = true; $('#app').hidden = false;
-  $('#perfil').textContent = state.nivel === 'operador' ? '🏭 Operador' : state.nivel === 'livre' ? '🔓 Sem senha' : '🗂️ Escritório';
+  $('#app').hidden = false;
   $$('[data-esc]').forEach(el => { el.hidden = !escritorio(); });
   if (!escritorio()) state.tab = 'producao';
   montarProducao(); montarVendas(); montarHistorico(); montarAjuste();
@@ -540,30 +507,4 @@ function csv() {
   document.body.appendChild(a); a.click(); a.remove();
 }
 
-/* =====================================================================
-   MONITOR DA FÁBRICA (#tv) — sem senha, atualiza a cada 30 s
-   ===================================================================== */
-function iniciarTV() {
-  document.body.classList.add('tv');
-  $('#tv').hidden = false;
-  const relogio = () => { $('#tv-hora').firstChild.textContent = agoraHM(); };
-  relogio(); setInterval(relogio, 10000);
-  const carregar = async () => {
-    try {
-      const r = await fetch(CFG.api + '?action=painel');
-      const p = await r.json(); if (!p.ok) throw 0;
-      const t = totais(p), pr = produzirHTML(p);
-      $('#tv-produzir').innerHTML = pr.html; $('#tv-produzir').classList.toggle('okb', pr.ok);
-      $('#tv-total').textContent = t.estoque + ' cx';
-      $('#tv-prod').textContent = t.prod + ' cx';
-      $('#tv-vend').textContent = t.vend + ' cx';
-      $('#tv-ocup').textContent = t.ocup + '%';
-      $('#tv-barras').innerHTML = barrasHTML(p);
-      $('#tv-atual').textContent = 'atualizado ' + p.atualizado;
-    } catch { $('#tv-atual').textContent = 'sem conexão ⚠'; }
-  };
-  carregar(); setInterval(carregar, 30000);
-}
-
-window.addEventListener('hashchange', () => location.reload());
 iniciar();
