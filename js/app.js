@@ -166,6 +166,7 @@ async function atualizar(silencioso) {
 
 function renderTudo() {
   if (!state.painel) return;
+  preencherOperadores();
   renderEstoque();
   renderProducao();
   renderVendas();
@@ -180,6 +181,18 @@ function fmtCx(n) {
   const cx = Math.floor(totalUn / CFG.unPorCaixa), un = totalUn % CFG.unPorCaixa;
   const t = un ? (cx ? `${cx} cx + ${un} un` : `${un} un`) : `${cx} cx`;
   return (neg ? '-' : '') + t;
+}
+/** Lista de funcionários: vem da planilha (Cadastros, coluna L); sem conexão usa a do config.js. */
+let opsAtual = '';
+function preencherOperadores() {
+  const ops = (state.painel && state.painel.operadores && state.painel.operadores.length) ? state.painel.operadores : (CFG.operadores || []);
+  const chave = ops.join('|');
+  if (chave === opsAtual) return;
+  opsAtual = chave;
+  const atual = state.header.operador;
+  $('#p-operador').innerHTML = '<option value="">Escolha seu nome</option>' + ops.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#p-operador').value = ops.indexOf(atual) >= 0 ? atual : '';
+  if (atual && ops.indexOf(atual) < 0) { state.header.operador = ''; local.set('header', state.header); }
 }
 const SIT = { baixo: { c: '#E53935', t: '🔴 BAIXO' }, ok: { c: '#2ECC71', t: '🟢 OK' }, alto: { c: '#F39C12', t: '🟠 ACIMA' } };
 
@@ -255,9 +268,7 @@ function chips(el, onPick, extra) {
 function montarProducao() {
   $('#p-data').value = hoje();
   $('#p-data').onchange = () => { $('#p-inicio').value = ''; $('#p-fim').value = ''; atualizar(); };
-  const ops = CFG.operadores || [];
-  $('#p-operador').innerHTML = '<option value="">Escolha seu nome</option>' + ops.map(n => `<option>${esc(n)}</option>`).join('');
-  $('#p-operador').value = ops.indexOf(state.header.operador) >= 0 ? state.header.operador : '';
+  preencherOperadores();
   $('#p-operador').onchange = () => { state.header.operador = $('#p-operador').value.trim(); local.set('header', state.header); };
   $('#p-turno').innerHTML = CFG.turnos.map(t => `<button data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#p-turno').onclick = e => {

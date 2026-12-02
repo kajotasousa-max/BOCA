@@ -38,6 +38,7 @@ function Sheet(nome, linhas, colunas) {
 const hist = Sheet('HISTÓRICO', 30, 28), cad = Sheet('Cadastros', 40, 26), vendas = Sheet('VENDAS', 20, 7);
 ['Água de coco', 'Morango', 'Maracujá', 'Maçã Verde', 'Bob', 'Melancia', 'Limão', 'Laranja', 'Limão com sal', 'Frutas cítricas', 'Frutas vermelhas', 'Abacaxi', 'Brasil']
   .forEach((s, i) => { cad.g[4 + i][9] = 'S.' + String(i + 1).padStart(2, '0') + ' - ' + s; });
+['Ana Teste', 'Igor', 'Lenice'].forEach((n, i) => { cad.g[4 + i][11] = n; });
 vendas.g[2][3] = 39;
 const lancar = Sheet('LANÇAR', 40, 20);
 // histórico: 2 dias já lançados à mão

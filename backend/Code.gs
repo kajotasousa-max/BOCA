@@ -21,7 +21,7 @@
  *   O painel (estoque) abre sem senha: é o que aparece no monitor da fábrica.
  */
 
-const VERSAO = '1.2.1';
+const VERSAO = '1.3.0';
 const PLANILHA_ID = '1XRadgrQiI6JKQEU4ubK0jzzfZVl21cxNRnnf_sksGyU';
 const UN_POR_CAIXA = 30;
 const CAIXAS_POR_CICLO = 10;      // 19 formas × 16 un ≈ 304 un ≈ 10 cx
@@ -265,6 +265,11 @@ function curto_(s) { return String(s || '').replace(/^S\.\d+\s*-\s*/, ''); }
 
 /* ======================= LEITURAS ======================= */
 
+/** Funcionários: aba Cadastros, coluna L (L5 para baixo). */
+function operadores_() {
+  return planilha_().getSheetByName('Cadastros').getRange('L5:L60').getValues()
+    .map(r => String(r[0]).trim()).filter(String);
+}
 function sabores_() {
   return planilha_().getSheetByName('Cadastros').getRange('J5:J34').getValues()
     .map(r => String(r[0]).trim()).filter(String);
@@ -321,7 +326,7 @@ function painel_() {
     x.ciclos = Math.ceil(Math.max(0, cheio - x.estoque) / CAIXAS_POR_CICLO);
     return x;
   });
-  return { cheio: cheio, caixasPorCiclo: CAIXAS_POR_CICLO, sabores: lista, atualizado: Utilities.formatDate(new Date(), tz_(), 'HH:mm') };
+  return { cheio: cheio, caixasPorCiclo: CAIXAS_POR_CICLO, sabores: lista, operadores: operadores_(), atualizado: Utilities.formatDate(new Date(), tz_(), 'HH:mm') };
 }
 
 /** Resumo dia a dia entre duas datas (yyyy-MM-dd). */
