@@ -186,3 +186,32 @@ nav.tabs button{min-width:0;display:flex;align-items:center;justify-content:cent
   50%{background:#E53935;box-shadow:0 0 0 8px rgba(229,57,53,0)}
 }
 .produzir:not(.okb){animation:piscaProduzir 1.2s ease-in-out infinite}
+
+/* ---------- Estoque por sabor: colunas verticais ---------- */
+.vchart{--h:230px;position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-auto-flow:column;gap:6px;padding:22px 4px 0}
+.vplot{position:relative;height:var(--h);border-bottom:2px solid var(--ink)}
+.vbar{position:absolute;left:12%;right:12%;bottom:0;border-radius:6px 6px 0 0;transition:height .6s cubic-bezier(.3,1.2,.5,1);min-height:2px}
+.vq{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);margin-bottom:3px;font-weight:800;font-size:13px;white-space:nowrap;color:var(--ink)}
+.vref{position:absolute;left:0;right:0;height:0;pointer-events:none;z-index:2}
+.vref-ok{top:calc(22px + var(--h) * (1 - var(--ok) / 100));border-top:2px dashed var(--ink)}
+.vref-cheio{top:calc(22px + var(--h) * (1 - var(--cheio) / 100));border-top:1px dotted var(--ink-3)}
+.vref span{position:absolute;right:0;top:-16px;font-size:10px;font-weight:700;background:#fff;padding:0 4px;border-radius:4px}
+.vref-ok span{color:var(--ink)} .vref-cheio span{color:var(--ink-3)}
+.vlab{display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;text-align:center;font-size:11.5px;line-height:1.15}
+.vlab .fico{margin:0}
+.vnm{font-weight:600;color:var(--ink-2)}
+.vneed{color:var(--err);font-size:12px}
+.vok{font-size:11px}
+@media(max-width:700px){
+  .vchart{--h:190px;gap:2px;padding-left:0;padding-right:0}
+  .vnm{display:none}
+  .vq{font-size:10px}
+  .vbar{left:8%;right:8%}
+  .vlab .fico{width:22px;height:22px;flex-basis:22px;font-size:13px}
+  .vneed{font-size:10.5px}
+}
+/* rótulos das linhas OK/cheio numa margem à esquerda, fora das colunas */
+.vchart{padding-left:38px}
+.vref{left:38px}
+.vref span{left:-38px;right:auto;top:-8px;width:34px;text-align:right;background:none;padding:0;line-height:1.05;font-size:10px}
+@media(max-width:700px){.vchart{padding-left:30px}.vref{left:30px}.vref span{left:-30px;width:27px;font-size:9px}}

@@ -251,14 +251,21 @@ function preencherOperadores() {
 const SIT = { baixo: { c: '#E53935', t: '🔴 BAIXO' }, ok: { c: '#2ECC71', t: '🟢 OK' }, alto: { c: '#F39C12', t: '🟠 ACIMA' } };
 
 function barrasHTML(p) {
-  const max = Math.max(p.cheio * 1.25, ...p.sabores.map(s => s.estoque));
-  return p.sabores.map(s => `
-    <div class="sbar">
-      <div class="nm">${ico(s.nome)}${esc(curto(s.nome))}</div>
-      <div class="bar"><div class="fill" style="width:${Math.min(100, s.estoque / max * 100)}%;background:${SIT[s.situacao].c}"></div>
-        <div class="meta" style="left:${(p.ok || CFG.estoqueOk || 30) / max * 100}%"></div></div>
-      <div class="q num">${fmtCx(s.estoque)}<small>${s.ciclos ? '▶ ' + s.ciclos + ' ciclo' + (s.ciclos > 1 ? 's' : '') : SIT[s.situacao].t}</small></div>
-    </div>`).join('');
+  const ok = p.ok || CFG.estoqueOk || 30;
+  const max = Math.max(p.cheio * 1.15, ...p.sabores.map(s => s.estoque));
+  const pOk = ok / max * 100, pCheio = p.cheio / max * 100;
+  return `<div class="vchart" style="--ok:${pOk.toFixed(2)};--cheio:${pCheio.toFixed(2)};grid-template-columns:repeat(${p.sabores.length},minmax(0,1fr))">
+    <div class="vref vref-ok"><span>OK<br>${ok}</span></div>
+    <div class="vref vref-cheio"><span>cheio<br>${p.cheio}</span></div>
+    ${p.sabores.map(s => {
+      const h = Math.min(100, s.estoque / max * 100);
+      const st = s.ciclos ? `<b class="vneed">▶ ${s.ciclos}</b>` : `<span class="vok">${SIT[s.situacao].t.split(' ')[0]}</span>`;
+      return `<div class="vcol" title="${esc(curto(s.nome))}: ${fmtCx(s.estoque)}">
+        <div class="vplot"><div class="vbar" style="height:${h}%;background:${SIT[s.situacao].c}"><span class="vq num">${fmtCx(s.estoque).replace(' cx', '')}</span></div></div>
+        <div class="vlab">${ico(s.nome)}<span class="vnm">${esc(curto(s.nome))}</span>${st}</div>
+      </div>`;
+    }).join('')}
+  </div>`;
 }
 function produzirHTML(p) {
   const faltam = p.sabores.filter(s => s.ciclos > 0).sort((a, b) => a.estoque - b.estoque);
