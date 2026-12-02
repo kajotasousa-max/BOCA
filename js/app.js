@@ -115,11 +115,52 @@ async function enviarFila() {
   try {
     while (state.fila.length) {
       const body = state.fila[0];
-      try { aplicar(await apiPost(body)); }
-      catch (e) { if (!e.servidor) break; }       // sem internet: tenta depois. Erro da planilha: descarta
-      state.fila.shift(); salvarFila();
+      try { const j = await apiPost(body); state.fila.shift(); salvarFila(); aplicar(j); }
+      catch (e) {
+        if (!e.servidor) { status('sem internet ⚠'); break; }   // sem internet: tenta depois
+        state.fila.shift(); salvarFila();                        // a planilha recusou: avisa e descarta
+        toast('⚠ Não foi salvo: ' + e.message, true);
+      }
+      mostrarPendentes();
     }
-  } finally { enviandoFila = false; }
+  } finally { enviandoFila = false; mostrarPendentes(); renderTudo(); }
+}
+
+/**
+ * Salvar na hora: o que ainda está na fila (indo para a planilha) já aparece na tela.
+ * Sempre recalcula a partir do que veio da planilha (_base), então nada é somado duas vezes.
+ */
+function mesclarFila() {
+  const p = state.painel; if (!p) return;
+  // guarda a versão que veio da planilha e sempre recalcula a partir dela (nunca soma duas vezes)
+  if (!p._base) p._base = JSON.stringify(p.sabores);
+  p.sabores = JSON.parse(p._base);
+  Object.values(state.dias).forEach(d => {
+    if (!d._base) d._base = JSON.stringify({ ciclos: d.ciclos, vendas: d.vendas });
+    const b = JSON.parse(d._base); d.ciclos = b.ciclos; d.vendas = b.vendas;
+  });
+  state.fila.forEach(b => {
+    const d = state.dias[b.data] || (state.dias[b.data] = { ciclos: [], vendas: [], ajustes: [], perda: { jarMl: 0, powderG: 0 }, _base: '{"ciclos":[],"vendas":[]}' });
+    const s = p.sabores.find(x => x.nome === (b.kind === 'producao' ? b.ciclo.flavor : b.sabor));
+    if (b.kind === 'producao') {
+      const cx = cxDe(b.ciclo.qty);
+      if (!d.ciclos.some(c => c.id === b.ciclo.id)) d.ciclos.push(Object.assign({ pendente: true, caixas: cx }, b.ciclo));
+      if (s) { s.estoque += cx; if (b.data === hoje()) { s.produzidoHoje += cx; s.ciclosHoje++; } }
+    } else if (b.kind === 'venda') {
+      d.vendas.push({ hora: b.hora || agoraHM(), sabor: b.sabor, caixas: b.caixas, pendente: true });
+      if (s) { s.estoque -= b.caixas; if (b.data === hoje()) s.vendidoHoje += b.caixas; }
+    }
+  });  if (state.fila.length) p.sabores.forEach(x => {   // mesma regra da planilha
+    x.situacao = x.estoque < p.cheio * 0.5 ? 'baixo' : (x.estoque > p.cheio ? 'alto' : 'ok');
+    x.ciclos = Math.ceil(Math.max(0, p.cheio - x.estoque) / (p.caixasPorCiclo || 10));
+  });
+}
+
+/** Guarda no celular, mostra na hora e envia para a planilha em segundo plano. */
+function enfileirar(body) {
+  state.fila.push(body); salvarFila();
+  mostrarPendentes(); renderTudo();
+  enviarFila();
 }
 
 /* =====================================================================
@@ -176,6 +217,7 @@ async function atualizar(silencioso) {
 
 function renderTudo() {
   if (!state.painel) return;
+  mesclarFila();
   preencherOperadores();
   renderEstoque();
   renderProducao();
@@ -340,17 +382,11 @@ async function salvarCiclo() {
     startTime: inicio, endTime: fim, machine: 'Máquina',
     operator: state.header.operador || '', shift: state.header.turno || '', notes: $('#p-obs').value.trim()
   };
-  const b = $('#p-salvar'); b.disabled = true; b.textContent = 'Salvando…';
-  const r = await enviarOuGuardar({ kind: 'producao', data: dataProducao(), ciclo });
-  if (r === 'fila') { const d = diaP(); d.ciclos = d.ciclos.concat([Object.assign({ pendente: true, caixas: cxDe(ciclo.qty) }, ciclo)]); state.dias[dataProducao()] = d; }
-  if (r) {
-    if (r === true) toast(`✔ +${cxDe(ciclo.qty)} cx de ${curto(ciclo.flavor)} no estoque`);
-    if (navigator.vibrate) navigator.vibrate(100);
-    state.p.sabor = null; state.p.formas = CFG.formasPorCiclo;
-    $('#p-inicio').value = fim; $('#p-fim').value = ''; $('#p-obs').value = '';
-  }
-  b.disabled = false; b.textContent = '✔ Salvar ciclo';
-  renderProducao();
+  state.p.sabor = null; state.p.formas = CFG.formasPorCiclo;
+  $('#p-inicio').value = fim; $('#p-fim').value = ''; $('#p-obs').value = '';
+  enfileirar({ kind: 'producao', data: dataProducao(), ciclo });
+  toast(`✔ +${cxDe(ciclo.qty)} cx de ${curto(ciclo.flavor)} no estoque`);
+  if (navigator.vibrate) navigator.vibrate(100);
 }
 
 function renderProducao() {
@@ -435,21 +471,16 @@ function montarVendas() {
     const txt = fmtCx(cx);
     const est = (state.painel.sabores.find(x => x.nome === s) || {}).estoque;
     if (est != null && cx > est + 1e-6 && !confirm(`O sistema mostra só ${fmtCx(est)} de ${curto(s)}. Lançar ${txt} mesmo assim?`)) return;
-    const b = $('#v-salvar'); b.disabled = true; b.textContent = 'Lançando…';
-    try {
-      aplicar(await apiPost({ kind: 'venda', data: hoje(), sabor: s, caixas: cx, unidades: porUn ? state.v.cx : 0 }));
-      toast(`✔ ${txt} de ${curto(s)} vendido`);
-      state.v = { sabor: null, cx: 1, modo: state.v.modo };
-    } catch (e) { if (e.message !== 'senha') toast('⚠ Não foi: ' + e.message, true); }
-    b.textContent = 'Lançar venda';
-    renderVendas();
+    state.v = { sabor: null, cx: 1, modo: state.v.modo };
+    enfileirar({ kind: 'venda', data: hoje(), hora: agoraHM(), sabor: s, caixas: cx, unidades: porUn ? Math.round(cx * CFG.unPorCaixa) : 0 });
+    toast(`✔ ${txt} de ${curto(s)} vendido`);
   };
   $('#v-lista').onclick = async e => {
     const b = e.target.closest('[data-estorno]'); if (!b) return;
     const s = b.dataset.estorno, cx = Number(b.dataset.cx);
     if (!confirm(`Desfazer a venda de ${fmtCx(cx)} de ${curto(s)}? Volta para o estoque.`)) return;
-    try { aplicar(await apiPost({ kind: 'venda', data: hoje(), sabor: s, caixas: -cx })); toast('Venda desfeita'); }
-    catch (er) { if (er.message !== 'senha') toast('⚠ Não foi: ' + er.message, true); }
+    enfileirar({ kind: 'venda', data: hoje(), hora: agoraHM(), sabor: s, caixas: -cx });
+    toast('Venda desfeita');
   };
 }
 
@@ -472,7 +503,7 @@ function renderVendas() {
     <table class="t"><thead><tr><th>Hora</th><th>Sabor</th><th class="r">Qtd</th><th></th></tr></thead><tbody>
     ${vendas.map(v => `<tr><td class="num">${esc(v.hora)}</td><td>${ico(v.sabor)} ${esc(curto(v.sabor))}</td>
       <td class="r num ${v.caixas < 0 ? 'err-t' : ''}"><b>${fmtCx(v.caixas)}</b>${v.caixas < 0 ? ' <small>(desfeita)</small>' : ''}</td>
-      <td>${v.caixas > 0 ? `<button class="link" data-estorno="${esc(v.sabor)}" data-cx="${v.caixas}">desfazer</button>` : ''}</td></tr>`).join('')}
+      <td>${v.pendente ? '<span class="badge">⏳</span>' : v.caixas > 0 ? `<button class="link" data-estorno="${esc(v.sabor)}" data-cx="${v.caixas}">desfazer</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
 }
 

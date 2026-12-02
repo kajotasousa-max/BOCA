@@ -76,8 +76,10 @@ http.createServer((req, res) => {
       if (process.env.OFFLINE && fs.existsSync('/tmp/offline')) { res.destroy(); return; }
       const e = { parameter: Object.fromEntries(u.searchParams), postData: req.method === 'POST' ? { contents: body } : undefined };
       const out = req.method === 'POST' ? ctx.doPost(e) : ctx.doGet(e);
-      res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
-      res.end(out.t);
+      setTimeout(() => {
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' });
+        res.end(out.t);
+      }, Number(process.env.ATRASO || 0));   // ATRASO=4000 imita a demora do Apps Script
     });
     return;
   }
