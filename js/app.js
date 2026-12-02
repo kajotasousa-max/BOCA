@@ -342,7 +342,12 @@ function montarProducao() {
     state.dias[dataProducao()] = Object.assign(diaP(), { perda: { jarMl: jar, powderG: po } });
     renderPerda(); renderResumo();
     clearTimeout(perdaTO);
-    perdaTO = setTimeout(() => enviarOuGuardar({ kind: 'perda', data: dataProducao(), jarra: jar, po }), 1500);
+    $('#w-status').textContent = '✏️ digitando…';
+    perdaTO = setTimeout(async () => {
+      $('#w-status').textContent = '⏳ salvando na planilha…';
+      const r = await enviarOuGuardar({ kind: 'perda', data: dataProducao(), jarra: jar, po });
+      $('#w-status').textContent = r === true ? `✔ salvo na planilha às ${agoraHM()}` : r === 'fila' ? '⏳ guardado no celular, envia quando tiver internet' : '⚠ não foi salvo';
+    }, 1500);
   };
   $('#w-jarra').oninput = perda; $('#w-po').oninput = perda;
   $('#cfg-std').value = state.cfg.std; $('#cfg-meta').value = state.cfg.meta;
@@ -445,8 +450,8 @@ function renderResumo() {
   const tempos = ciclos.map(c => durMin(c.startTime, c.endTime)).filter(x => x != null && x > 0);
   $('#r-tempo').textContent = tempos.length ? Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length) : '—';
   const quebrados = Math.round((d.perda.jarMl || 0) / CFG.gramasPorUnidade);
-  const pct = unid + quebrados ? quebrados / (unid + quebrados) * 100 : 0;
-  $('#r-perda').textContent = pct.toFixed(1).replace('.', ',') + '%';
+  const pct = unid ? quebrados / (unid + quebrados) * 100 : 0;
+  $('#r-perda').textContent = unid ? pct.toFixed(1).replace('.', ',') + '%' : '—';
   $('#r-perda-sub').textContent = `~${quebrados} gelos quebrados · ${d.perda.powderG || 0} g de pó`;
   const k = $('#r-perda-k'); k.className = 'kpi' + (pct >= 5 ? ' err' : pct >= 2 ? ' warn' : pct > 0 ? ' ok' : '');
   const por = {};
