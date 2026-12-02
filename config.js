@@ -19,6 +19,9 @@ window.APP_CONFIG = {
   /* Capacidade total de estocagem (caixas de 30 un) — freezers + câmara */
   capacidadeCaixas: 510,
 
+  /* Estoque OK por sabor (o valor da planilha VENDAS!F3 manda; este é só reserva) */
+  estoqueOk: 30,
+
   /* Gelo de 200 mL — usado para converter a jarra de quebrados em unidades */
   gramasPorUnidade: 200,
 

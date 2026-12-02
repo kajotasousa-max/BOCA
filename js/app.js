@@ -150,9 +150,11 @@ function mesclarFila() {
       d.vendas.push({ hora: b.hora || agoraHM(), sabor: b.sabor, caixas: b.caixas, pendente: true });
       if (s) { s.estoque -= b.caixas; if (b.data === hoje()) s.vendidoHoje += b.caixas; }
     }
-  });  if (state.fila.length) p.sabores.forEach(x => {   // mesma regra da planilha
-    x.situacao = x.estoque < p.cheio * 0.5 ? 'baixo' : (x.estoque > p.cheio ? 'alto' : 'ok');
-    x.ciclos = Math.ceil(Math.max(0, p.cheio - x.estoque) / (p.caixasPorCiclo || 10));
+  });  // OK = a partir de 30 cx por sabor (VENDAS!F3). Abaixo disso: produzir até voltar ao OK.
+  const ok = p.ok || CFG.estoqueOk || 30;
+  p.sabores.forEach(x => {
+    x.situacao = x.estoque < ok - 1e-6 ? 'baixo' : (x.estoque > p.cheio ? 'alto' : 'ok');
+    x.ciclos = x.situacao === 'baixo' ? Math.ceil((ok - x.estoque) / (p.caixasPorCiclo || 10)) : 0;
   });
 }
 
@@ -254,7 +256,7 @@ function barrasHTML(p) {
     <div class="sbar">
       <div class="nm">${ico(s.nome)}${esc(curto(s.nome))}</div>
       <div class="bar"><div class="fill" style="width:${Math.min(100, s.estoque / max * 100)}%;background:${SIT[s.situacao].c}"></div>
-        <div class="meta" style="left:${p.cheio / max * 100}%"></div></div>
+        <div class="meta" style="left:${(p.ok || CFG.estoqueOk || 30) / max * 100}%"></div></div>
       <div class="q num">${fmtCx(s.estoque)}<small>${s.ciclos ? '▶ ' + s.ciclos + ' ciclo' + (s.ciclos > 1 ? 's' : '') : SIT[s.situacao].t}</small></div>
     </div>`).join('');
 }
@@ -281,7 +283,7 @@ function renderEstoque() {
   $('#e-ciclos').textContent = `${t.ciclos} ciclo${t.ciclos === 1 ? '' : 's'}`;
   $('#e-vend').textContent = fmtCx(t.vend);
   $('#e-baixos').textContent = t.baixos;
-  $('#e-cheio').textContent = `cheio = ${p.cheio} cx por sabor`;
+  $('#e-cheio').textContent = `OK a partir de ${p.ok || CFG.estoqueOk || 30} cx por sabor`;
   $('#barras').innerHTML = barrasHTML(p);
   const sel = $('#aj-sabor');
   if (!sel.options.length) sel.innerHTML = p.sabores.map(s => `<option value="${esc(s.nome)}">${esc(curto(s.nome))}</option>`).join('');

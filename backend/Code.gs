@@ -21,11 +21,11 @@
  *   O painel (estoque) abre sem senha: é o que aparece no monitor da fábrica.
  */
 
-const VERSAO = '1.4.0';
+const VERSAO = '1.5.0';
 const PLANILHA_ID = '1XRadgrQiI6JKQEU4ubK0jzzfZVl21cxNRnnf_sksGyU';
 const UN_POR_CAIXA = 30;
 const CAIXAS_POR_CICLO = 10;      // 19 formas × 16 un ≈ 304 un ≈ 10 cx
-const LIMITE_BAIXO = 0.5;         // abaixo de 50% do cheio = BAIXO
+const OK_PADRAO = 30;             // estoque OK por sabor (VENDAS!F3); abaixo disso = produzir
 
 const COL = { venda: 1, producao: 9, perda: 21, ajuste: 25 };   // A, I, U, Y
 const LARG = { venda: 4, producao: 11, perda: 3, ajuste: 4 };
@@ -310,6 +310,7 @@ function lerDia_(data) {
 function painel_() {
   const sh = hist_();
   const cheio = Number(planilha_().getSheetByName('VENDAS').getRange('D3').getValue()) || 39;
+  const ok = Number(planilha_().getSheetByName('VENDAS').getRange('F3').getValue()) || OK_PADRAO;
   const hoje = hojeIso_();
   const s = {};
   const ic = icones_();
@@ -330,11 +331,11 @@ function painel_() {
   const lista = Object.keys(s).map(k => {
     const x = s[k];
     x.estoque = Math.max(0, x.estoque);
-    x.situacao = x.estoque < cheio * LIMITE_BAIXO ? 'baixo' : (x.estoque > cheio ? 'alto' : 'ok');
-    x.ciclos = Math.ceil(Math.max(0, cheio - x.estoque) / CAIXAS_POR_CICLO);
+    x.situacao = x.estoque < ok ? 'baixo' : (x.estoque > cheio ? 'alto' : 'ok');
+    x.ciclos = x.estoque < ok ? Math.ceil((ok - x.estoque) / CAIXAS_POR_CICLO) : 0;
     return x;
   });
-  return { cheio: cheio, caixasPorCiclo: CAIXAS_POR_CICLO, sabores: lista, operadores: operadores_(), atualizado: Utilities.formatDate(new Date(), tz_(), 'HH:mm') };
+  return { cheio: cheio, ok: ok, caixasPorCiclo: CAIXAS_POR_CICLO, sabores: lista, operadores: operadores_(), atualizado: Utilities.formatDate(new Date(), tz_(), 'HH:mm') };
 }
 
 /** Resumo dia a dia entre duas datas (yyyy-MM-dd). */
