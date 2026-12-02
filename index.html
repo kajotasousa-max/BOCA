@@ -13,7 +13,7 @@
 <link rel="icon" href="img/icone-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Boca Gelada" />
-<link rel="stylesheet" href="css/styles.css?v=21" />
+<link rel="stylesheet" href="css/styles.css?v=22" />
 </head>
 <body>
 
@@ -39,16 +39,16 @@
       <div id="produzir" class="produzir">—</div>
     </section>
     <section>
+      <div class="section-head"><h2>Estoque por sabor</h2><span class="hint">traço preto = OK (30 cx) · 🔴 produzir · 🟢 ok · 🟠 acima do cheio</span></div>
+      <div class="panel" id="barras"></div>
+    </section>
+    <section>
       <div class="kpis">
         <div class="kpi"><div class="k-label">Estoque total</div><div class="k-value num" id="e-total">—</div><div class="k-sub" id="e-ocup">—</div></div>
         <div class="kpi ok"><div class="k-label">Produzido hoje</div><div class="k-value num" id="e-prod">—</div><div class="k-sub" id="e-ciclos">—</div></div>
         <div class="kpi"><div class="k-label">Vendido hoje</div><div class="k-value num" id="e-vend">—</div><div class="k-sub">caixas</div></div>
         <div class="kpi err"><div class="k-label">Sabores baixos</div><div class="k-value num" id="e-baixos">—</div><div class="k-sub" id="e-cheio">—</div></div>
       </div>
-    </section>
-    <section>
-      <div class="section-head"><h2>Estoque por sabor</h2><span class="hint">traço preto = OK (30 cx) · 🔴 produzir · 🟢 ok · 🟠 acima do cheio</span></div>
-      <div class="panel" id="barras"></div>
     </section>
     <section data-esc>
       <div class="section-head"><h2>Ajustar estoque</h2><span class="hint">quebra, perda ou contagem diferente</span></div>
@@ -230,7 +230,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=21"></script>
-<script src="js/app.js?v=21"></script>
+<script src="config.js?v=22"></script>
+<script src="js/app.js?v=22"></script>
 </body>
 </html>
