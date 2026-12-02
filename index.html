@@ -4,13 +4,16 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#0F1B2A" />
+<!-- Declara suporte a claro/escuro para o app Google e o "modo escuro forçado" do Android não pintarem a página por cima -->
+<meta name="color-scheme" content="light dark" />
+<meta name="format-detection" content="telephone=no" />
 <title>Boca Gelada — Produção e Estoque</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="img/icone-180.png" />
 <link rel="icon" href="img/icone-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Boca Gelada" />
-<link rel="stylesheet" href="css/styles.css?v=8" />
+<link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
 
@@ -24,10 +27,10 @@
   </header>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="producao">🏭 Produção</button>
-    <button data-tab="vendas" data-esc>💰 Vendas</button>
-    <button data-tab="estoque">📦 Estoque</button>
-    <button data-tab="historico" data-esc>📅 Histórico</button>
+    <button data-tab="producao"><span class="ti">🏭</span><span>Produção</span></button>
+    <button data-tab="vendas" data-esc><span class="ti">💰</span><span>Vendas</span></button>
+    <button data-tab="estoque"><span class="ti">📦</span><span>Estoque</span></button>
+    <button data-tab="historico" data-esc><span class="ti">📅</span><span>Histórico</span></button>
   </nav>
 
   <!-- ============ ESTOQUE ============ -->
@@ -226,7 +229,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=8"></script>
-<script src="js/app.js?v=8"></script>
+<script src="config.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>
