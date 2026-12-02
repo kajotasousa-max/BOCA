@@ -10,7 +10,7 @@
 <link rel="icon" href="img/icone-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Boca Gelada" />
-<link rel="stylesheet" href="css/styles.css?v=6" />
+<link rel="stylesheet" href="css/styles.css?v=7" />
 </head>
 <body>
 
@@ -102,13 +102,46 @@
     <section>
       <div class="section-head"><h2>Desperdício</h2><span class="hint">jarra de 2 L (quebrados/caídos) + pó pesado no fim do dia</span></div>
       <div class="panel">
-        <div class="row2">
-          <div class="field"><label>Jarra (ml, até 2000)</label><input type="number" id="w-jarra" min="0" max="2000" step="10" placeholder="0" /></div>
-          <div class="field"><label>Pó que sobrou (g)</label><input type="number" id="w-po" min="0" step="10" placeholder="0" /></div>
-        </div>
-        <div class="waste-vis">
-          <div class="jar"><div class="fill" id="w-jar-fill"></div><div class="label" id="w-jar-lbl">0 ml</div></div>
-          <div class="powder"><div class="fill" id="w-po-fill"></div><div class="label" id="w-po-lbl">0 g</div></div>
+        <div class="waste-grid">
+          <div class="waste-card">
+            <svg viewBox="0 0 200 178" class="w-svg" aria-hidden="true">
+              <defs>
+                <clipPath id="jar-clip"><path d="M30 26 Q42 32 50 32 L148 32 L154 150 Q154 168 136 168 L64 168 Q46 168 46 150 L42 54 Q36 40 30 26 Z"/></clipPath>
+                <linearGradient id="agua" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#A7E0F5"/><stop offset="1" stop-color="#4FA9D6"/></linearGradient>
+              </defs>
+              <path d="M152 52 Q194 52 190 96 Q186 138 150 140" fill="none" stroke="#2A3B4D" stroke-width="12" stroke-linecap="round"/>
+              <path d="M152 52 Q194 52 190 96 Q186 138 150 140" fill="none" stroke="#EEF5F9" stroke-width="6" stroke-linecap="round"/>
+              <path d="M30 26 Q42 32 50 32 L148 32 L154 150 Q154 168 136 168 L64 168 Q46 168 46 150 L42 54 Q36 40 30 26 Z" fill="#F4FAFD"/>
+              <g clip-path="url(#jar-clip)">
+                <g id="w-agua" class="agua" style="transform:translateY(132px)">
+                  <rect x="0" y="34" width="200" height="140" fill="url(#agua)"/>
+                  <ellipse cx="100" cy="34" rx="70" ry="4" fill="#CFF0FB"/>
+                </g>
+              </g>
+              <g class="marcas"><line x1="132" x2="146" y1="133.0" y2="133.0"/><text x="128" y="136.5">500</text><line x1="132" x2="146" y1="100.0" y2="100.0"/><text x="128" y="103.5">1 L</text><line x1="132" x2="146" y1="67.0" y2="67.0"/><text x="128" y="70.5">1500</text></g>
+              <path d="M30 26 Q42 32 50 32 L148 32 L154 150 Q154 168 136 168 L64 168 Q46 168 46 150 L42 54 Q36 40 30 26 Z" fill="none" stroke="#2A3B4D" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M58 50 L62 140" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+            </svg>
+            <div class="w-val"><b id="w-jar-lbl" class="num">0 ml</b><small id="w-jar-sub">jarra vazia</small></div>
+            <div class="field"><label>Jarra de quebrados (ml, até 2000)</label><input type="number" id="w-jarra" min="0" max="2000" step="10" inputmode="numeric" placeholder="0" /></div>
+          </div>
+          <div class="waste-card">
+            <svg viewBox="0 0 220 178" class="w-svg" aria-hidden="true">
+              <g id="w-monte" class="monte" style="transform:scale(0)">
+                <path d="M50 58 Q78 40 96 24 Q110 12 124 24 Q142 40 170 58 Z" fill="#E2B265"/>
+                <path d="M70 58 Q92 42 104 30 Q112 24 118 32" fill="none" stroke="#F3D39A" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="88" cy="48" r="2" fill="#C48E3E"/><circle cx="128" cy="44" r="2" fill="#C48E3E"/><circle cx="112" cy="52" r="2" fill="#C48E3E"/><circle cx="146" cy="54" r="2" fill="#C48E3E"/>
+              </g>
+              <rect x="28" y="58" width="164" height="14" rx="5" fill="#C9D1DA" stroke="#2A3B4D" stroke-width="3"/>
+              <path d="M18 92 Q18 76 36 76 L184 76 Q202 76 202 92 L202 156 Q202 170 186 170 L34 170 Q18 170 18 156 Z" fill="#F4F6F8" stroke="#2A3B4D" stroke-width="3"/>
+              <rect x="96" y="72" width="28" height="6" fill="#2A3B4D"/>
+              <rect x="44" y="90" width="132" height="44" rx="6" fill="#A6E27F" stroke="#2A3B4D" stroke-width="3"/>
+              <text id="w-lcd" x="158" y="122" text-anchor="end" class="lcd">0</text><text x="162" y="122" class="lcd-g">g</text>
+              <circle cx="80" cy="152" r="8" fill="#AEB7C2" stroke="#2A3B4D" stroke-width="2"/><circle cx="110" cy="152" r="8" fill="#AEB7C2" stroke="#2A3B4D" stroke-width="2"/><circle cx="140" cy="152" r="8" fill="#AEB7C2" stroke="#2A3B4D" stroke-width="2"/>
+            </svg>
+            <div class="w-val"><b id="w-po-lbl" class="num">0 g</b><small id="w-po-sub">sem sobra de pó</small></div>
+            <div class="field"><label>Pó que sobrou (g)</label><input type="number" id="w-po" min="0" step="10" inputmode="numeric" placeholder="0" /></div>
+          </div>
         </div>
       </div>
     </section>
@@ -193,7 +226,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="js/app.js?v=7"></script>
 </body>
 </html>

@@ -365,10 +365,15 @@ function renderProducao() {
 
 function renderPerda() {
   const pe = diaP().perda;
-  $('#w-jar-fill').style.height = Math.min(100, pe.jarMl / 2000 * 100) + '%';
-  $('#w-jar-lbl').textContent = (pe.jarMl || 0) + ' ml';
-  $('#w-po-fill').style.width = Math.min(100, (pe.powderG || 0) / Math.max(2000, pe.powderG || 0) * 100) + '%';
-  $('#w-po-lbl').textContent = (pe.powderG || 0) + ' g';
+  const ml = Math.min(2000, pe.jarMl || 0), g = pe.powderG || 0;
+  $('#w-agua').style.transform = `translateY(${132 * (1 - ml / 2000) + (ml ? 0 : 6)}px)`;
+  $('#w-jar-lbl').textContent = ml.toLocaleString('pt-BR') + ' ml';
+  const gelos = Math.round(ml / CFG.gramasPorUnidade);
+  $('#w-jar-sub').textContent = !ml ? 'jarra vazia' : ml >= 2000 ? 'jarra cheia! ≈ ' + gelos + ' gelos' : '≈ ' + gelos + ' gelo' + (gelos === 1 ? '' : 's') + ' perdido' + (gelos === 1 ? '' : 's');
+  $('#w-monte').style.transform = `scale(${g ? Math.max(.15, Math.min(1, Math.sqrt(g / 2000))) : 0})`;
+  $('#w-lcd').textContent = g > 99999 ? '-----' : String(g).replace('.', ',');
+  $('#w-po-lbl').textContent = g.toLocaleString('pt-BR') + ' g';
+  $('#w-po-sub').textContent = !g ? 'sem sobra de pó' : g >= 1000 ? (g / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + ' kg de pó' : 'de pó que sobrou';
 }
 
 function renderResumo() {

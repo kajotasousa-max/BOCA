@@ -115,13 +115,22 @@ table.t tr.click:hover{background:#F8FAFC}
 .fbar .bar div{height:100%}
 .fbar .n{text-align:right;font-weight:700}
 
-/* ---------- Jarra e pó ---------- */
-.waste-vis{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.jar{position:relative;height:70px;border:2px solid var(--ink);border-top:0;border-radius:0 0 8px 8px;overflow:hidden;background:#fff}
-.jar .fill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#7FB6C9,#4D8FA6);transition:height .3s}
-.powder{position:relative;height:70px;border:2px solid var(--ink);overflow:hidden;background:#fff}
-.powder .fill{position:absolute;left:0;top:0;bottom:0;background:repeating-linear-gradient(45deg,#D4A968 0 4px,#C29556 4px 8px)}
-.jar .label,.powder .label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;text-shadow:0 0 4px #fff}
+/* ---------- Jarra e balança ---------- */
+.waste-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.waste-card{border:1px solid var(--line);border-radius:12px;padding:10px 10px 12px;background:linear-gradient(180deg,#F7FBFD,#fff);text-align:center}
+.w-svg{width:100%;max-width:220px;height:auto;display:block;margin:0 auto}
+.agua{transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.monte{transform-box:view-box;transform-origin:110px 58px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.marcas line{stroke:#2A3B4D;stroke-width:1.5;opacity:.55}
+.marcas text{font:600 9px system-ui,sans-serif;fill:#2A3B4D;opacity:.6;text-anchor:end}
+.lcd{font:700 30px "Courier New",ui-monospace,monospace;fill:#173B12;letter-spacing:1px}
+.lcd-g{font:700 16px "Courier New",ui-monospace,monospace;fill:#173B12}
+.w-val{margin:4px 0 8px}
+.w-val b{display:block;font-size:22px}
+.w-val small{color:var(--ink-3);font-size:12px}
+.waste-card .field{text-align:left}
+.waste-card input{text-align:center;font-size:18px;font-weight:700}
+@media (max-width:360px){.waste-grid{grid-template-columns:1fr}}
 
 /* ---------- Gráfico do histórico ---------- */
 .chart{width:100%;height:auto;display:block}
