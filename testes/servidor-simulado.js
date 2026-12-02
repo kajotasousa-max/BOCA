@@ -22,6 +22,7 @@ function Sheet(nome, linhas, colunas) {
         getValue: () => g[r - 1][c - 1],
         getNotes: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => (notas[r - 1 + i] || [])[c - 1 + j] ?? '')),
         setNote(t) { notas[r - 1][c - 1] = t; return this; },
+        setNotes(v) { v.forEach((row, i) => row.forEach((x, j) => { notas[r - 1 + i][c - 1 + j] = x; })); return this; },
         setNumberFormat() { return this; },
         setValues(v) { v.forEach((row, i) => row.forEach((x, j) => { g[r - 1 + i][c - 1 + j] = typeof x === 'string' && x[0] === "'" ? x.slice(1) : x; })); },
         setValue(x) { g[r - 1][c - 1] = x; return this; },

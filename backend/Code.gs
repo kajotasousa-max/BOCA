@@ -21,7 +21,7 @@
  *   O painel (estoque) abre sem senha: é o que aparece no monitor da fábrica.
  */
 
-const VERSAO = '1.2.0';
+const VERSAO = '1.2.1';
 const PLANILHA_ID = '1XRadgrQiI6JKQEU4ubK0jzzfZVl21cxNRnnf_sksGyU';
 const UN_POR_CAIXA = 30;
 const CAIXAS_POR_CICLO = 10;      // 19 formas × 16 un ≈ 304 un ≈ 10 cx
@@ -217,7 +217,20 @@ function excluirDoQuadro_(id) {
   const prox = sh.getRange(linha + 1, 1, 1, 2).getValues()[0];
   // a data fica só na 1ª linha do dia: se apagar essa, a data desce para a linha de baixo
   if (data instanceof Date && prox[0] === '' && prox[1] !== '') sh.getRange(linha + 1, 1).setValue(data).setNumberFormat('dd/mm/yyyy');
-  sh.getRange(linha, 1, 1, 4).deleteCells(SpreadsheetApp.Dimension.ROWS);
+  // Sobe as linhas de baixo copiando valores (não apaga células: as abas Ciclos/Perdas
+  // apontam para cada linha da LANÇAR e virariam #REF!).
+  const v = sh.getRange(QUADRO.primeira, 1, n, 2).getValues();
+  let ultima = linha;
+  v.forEach((r, k) => { if (r[0] !== '' || r[1] !== '') ultima = Math.max(ultima, QUADRO.primeira + k); });
+  const qtd = ultima - linha;
+  if (qtd > 0) {
+    const baixo = sh.getRange(linha + 1, 1, qtd, 4);
+    const vals = baixo.getValues(), nts = sh.getRange(linha + 1, 2, qtd, 1).getNotes();
+    sh.getRange(linha, 1, qtd, 4).setValues(vals);
+    sh.getRange(linha, 2, qtd, 1).setNotes(nts);
+  }
+  sh.getRange(ultima, 1, 1, 4).setValues([['', '', '', '']]);
+  sh.getRange(ultima, 2).setNote('');
 }
 
 /** Refaz o fechamento do dia (G:J e, se for do sistema, R) a partir do HISTÓRICO. */
