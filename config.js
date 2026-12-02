@@ -30,7 +30,7 @@ window.APP_CONFIG = {
   /* Símbolo de cada sabor (pode ser trocado na planilha: aba Cadastros, coluna C) */
   icones: {
     'Água de coco': '🥥', 'Morango': '🍓', 'Maracujá': '💛', 'Maçã Verde': '🍏',
-    'Bob': '🇯🇲', 'Melancia': '🍉', 'Limão': '🍋‍🟩', 'Laranja': '🍊',
+    'Bob': '💚', 'Melancia': '🍉', 'Limão': '🍋‍🟩', 'Laranja': '🍊',
     'Limão com sal': '🧂', 'Frutas cítricas': '🍋', 'Frutas vermelhas': '🍒',
     'Abacaxi': '🍍', 'Brasil': '🇧🇷'
   },
