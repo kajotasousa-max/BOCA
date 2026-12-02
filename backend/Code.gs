@@ -21,7 +21,7 @@
  *   O painel (estoque) abre sem senha: é o que aparece no monitor da fábrica.
  */
 
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 const PLANILHA_ID = '1XRadgrQiI6JKQEU4ubK0jzzfZVl21cxNRnnf_sksGyU';
 const UN_POR_CAIXA = 30;
 const CAIXAS_POR_CICLO = 10;      // 19 formas × 16 un ≈ 304 un ≈ 10 cx
@@ -104,7 +104,7 @@ function doPost(e) {
       case 'producao':         salvarProducao_(data, b.ciclo || {}); quadro_(() => { lancarNoQuadro_(data, b.ciclo || {}); fecharDia_(data); }); break;
       case 'excluir-producao': excluirProducao_(b.id); quadro_(() => { excluirDoQuadro_(b.id); fecharDia_(data); }); break;
       case 'perda':            salvarPerda_(data, b.jarra, b.po); quadro_(() => fecharDia_(data)); break;
-      case 'venda':            lancar_('venda', [paraData_(data), "'" + horaAgora_(), sabor_(b.sabor), inteiro_(b.caixas)]); break;
+      case 'venda':            salvarVenda_(data, b); break;
       case 'ajuste':           lancar_('ajuste', [paraData_(data), sabor_(b.sabor), inteiro_(b.caixas), String(b.motivo || '')]); break;
       default:                 return json({ ok: false, erro: 'kind desconhecido: ' + b.kind });
     }
@@ -145,7 +145,20 @@ function salvarPerda_(data, jarra, po) {
 
 function lancar_(bloco, valores) {
   const sh = hist_();
-  sh.getRange(proximaLinha_(sh, COL[bloco]), COL[bloco], 1, LARG[bloco]).setValues([valores]);
+  const linha = proximaLinha_(sh, COL[bloco]);
+  sh.getRange(linha, COL[bloco], 1, LARG[bloco]).setValues([valores]);
+  return linha;
+}
+
+/** Venda em caixas ou em unidades. Unidade vira fração de caixa (5 un = 5/30 cx) e ganha uma nota "5 un". */
+function salvarVenda_(data, b) {
+  const un = Math.round(Number(b.unidades) || 0);
+  const cx = un ? (Number(b.caixas) < 0 ? -1 : 1) * Math.abs(un) / UN_POR_CAIXA : Number(b.caixas);
+  if (!isFinite(cx) || !cx) throw new Error('Quantidade inválida.');
+  const qtd = Math.round(cx * 10000) / 10000;
+  const linha = lancar_('venda', [paraData_(data), "'" + horaAgora_(), sabor_(b.sabor), qtd]);
+  const cel = hist_().getRange(linha, COL.venda + 3);
+  if (Math.round(qtd) !== qtd) { cel.setNumberFormat('0.0000'); cel.setNote(Math.round(qtd * UN_POR_CAIXA) + ' un'); }
 }
 
 

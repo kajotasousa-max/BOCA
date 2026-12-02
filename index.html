@@ -10,7 +10,7 @@
 <link rel="icon" href="img/icone-192.png" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Boca Gelada" />
-<link rel="stylesheet" href="css/styles.css?v=5" />
+<link rel="stylesheet" href="css/styles.css?v=6" />
 </head>
 <body>
 
@@ -145,13 +145,14 @@
       <div class="panel">
         <span class="lbl">Sabor</span>
         <div class="flavor-grid" id="v-sabores"></div>
-        <div style="margin-top:14px"><span class="lbl">Caixas vendidas</span>
-          <div class="stepper" style="margin-top:6px">
+        <div style="margin-top:14px"><span class="lbl">Vender por</span>
+          <div class="seg" id="v-modo" style="margin-top:6px"><button data-modo="cx" class="on">📦 Caixa</button><button data-modo="un">🧊 Unidade</button></div>
+          <div class="stepper" style="margin-top:10px">
             <button data-cx="-1" aria-label="menos">−</button>
             <div class="n"><b id="v-cx" class="num">1</b><small id="v-cx-sub">caixa</small></div>
             <button data-cx="1" aria-label="mais">+</button>
           </div>
-          <div class="quick"><button data-cxset="5">5</button><button data-cxset="10">10</button><button data-cxset="20">20</button><button data-cxset="30">30</button></div>
+          <div class="quick" id="v-quick"></div>
         </div>
         <div class="actions"><button class="btn big" id="v-salvar" disabled>Lançar venda</button></div>
       </div>
@@ -192,7 +193,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=5"></script>
-<script src="js/app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

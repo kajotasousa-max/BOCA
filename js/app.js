@@ -36,7 +36,7 @@ const state = {
   dias: {},                                   // data → { ciclos, vendas, ajustes, perda }
   tab: 'producao',
   p: { sabor: null, formas: CFG.formasPorCiclo },
-  v: { sabor: null, cx: 1 },
+  v: { sabor: null, cx: 1, modo: 'cx' },
   header: local.get('header', { operador: '', turno: '' }),
   cfg: Object.assign({ std: CFG.tempoCicloMin, meta: 18 }, local.get('cfg', {})),
   fila: local.get('fila', []),
@@ -174,6 +174,13 @@ function renderTudo() {
 /* =====================================================================
    ESTOQUE (também usado no monitor)
    ===================================================================== */
+/** Caixas (podem ter fração por venda de unidade) → "3 cx", "3 cx + 5 un" ou "5 un". */
+function fmtCx(n) {
+  const neg = n < 0, totalUn = Math.round(Math.abs(n) * CFG.unPorCaixa);
+  const cx = Math.floor(totalUn / CFG.unPorCaixa), un = totalUn % CFG.unPorCaixa;
+  const t = un ? (cx ? `${cx} cx + ${un} un` : `${un} un`) : `${cx} cx`;
+  return (neg ? '-' : '') + t;
+}
 const SIT = { baixo: { c: '#E53935', t: '🔴 BAIXO' }, ok: { c: '#2ECC71', t: '🟢 OK' }, alto: { c: '#F39C12', t: '🟠 ACIMA' } };
 
 function barrasHTML(p) {
@@ -183,7 +190,7 @@ function barrasHTML(p) {
       <div class="nm"><span class="dot" style="background:${cor(s.nome)}"></span>${esc(curto(s.nome))}</div>
       <div class="bar"><div class="fill" style="width:${Math.min(100, s.estoque / max * 100)}%;background:${SIT[s.situacao].c}"></div>
         <div class="meta" style="left:${p.cheio / max * 100}%"></div></div>
-      <div class="q num">${s.estoque} cx<small>${s.ciclos ? '▶ ' + s.ciclos + ' ciclo' + (s.ciclos > 1 ? 's' : '') : SIT[s.situacao].t}</small></div>
+      <div class="q num">${fmtCx(s.estoque)}<small>${s.ciclos ? '▶ ' + s.ciclos + ' ciclo' + (s.ciclos > 1 ? 's' : '') : SIT[s.situacao].t}</small></div>
     </div>`).join('');
 }
 function produzirHTML(p) {
@@ -203,11 +210,11 @@ function totais(p) {
 function renderEstoque() {
   const p = state.painel, t = totais(p), pr = produzirHTML(p);
   $('#produzir').innerHTML = pr.html; $('#produzir').classList.toggle('okb', pr.ok);
-  $('#e-total').textContent = t.estoque + ' cx';
+  $('#e-total').textContent = fmtCx(t.estoque);
   $('#e-ocup').textContent = `${t.ocup}% dos freezers (${CFG.capacidadeCaixas} cx)`;
   $('#e-prod').textContent = t.prod + ' cx';
   $('#e-ciclos').textContent = `${t.ciclos} ciclo${t.ciclos === 1 ? '' : 's'}`;
-  $('#e-vend').textContent = t.vend + ' cx';
+  $('#e-vend').textContent = fmtCx(t.vend);
   $('#e-baixos').textContent = t.baixos;
   $('#e-cheio').textContent = `cheio = ${p.cheio} cx por sabor`;
   $('#barras').innerHTML = barrasHTML(p);
@@ -394,16 +401,19 @@ function renderResumo() {
    ===================================================================== */
 function montarVendas() {
   $$('[data-cx]').forEach(b => b.onclick = () => { state.v.cx = Math.max(1, state.v.cx + Number(b.dataset.cx)); renderVendas(); });
-  $$('[data-cxset]').forEach(b => b.onclick = () => { state.v.cx = Number(b.dataset.cxset); renderVendas(); });
+  $('#v-quick').onclick = e => { const b = e.target.closest('[data-cxset]'); if (b) { state.v.cx = Number(b.dataset.cxset); renderVendas(); } };
+  $$('#v-modo button').forEach(b => b.onclick = () => { state.v.modo = b.dataset.modo; state.v.cx = 1; renderVendas(); });
   $('#v-salvar').onclick = async () => {
-    const s = state.v.sabor, cx = state.v.cx;
+    const s = state.v.sabor, porUn = state.v.modo === 'un';
+    const cx = porUn ? Math.round(state.v.cx / CFG.unPorCaixa * 10000) / 10000 : state.v.cx;
+    const txt = fmtCx(cx);
     const est = (state.painel.sabores.find(x => x.nome === s) || {}).estoque;
-    if (est != null && cx > est && !confirm(`O sistema mostra só ${est} cx de ${curto(s)}. Lançar ${cx} cx mesmo assim?`)) return;
+    if (est != null && cx > est + 1e-6 && !confirm(`O sistema mostra só ${fmtCx(est)} de ${curto(s)}. Lançar ${txt} mesmo assim?`)) return;
     const b = $('#v-salvar'); b.disabled = true; b.textContent = 'Lançando…';
     try {
-      aplicar(await apiPost({ kind: 'venda', data: hoje(), sabor: s, caixas: cx }));
-      toast(`✔ ${cx} cx de ${curto(s)} vendidas`);
-      state.v = { sabor: null, cx: 1 };
+      aplicar(await apiPost({ kind: 'venda', data: hoje(), sabor: s, caixas: cx, unidades: porUn ? state.v.cx : 0 }));
+      toast(`✔ ${txt} de ${curto(s)} vendido`);
+      state.v = { sabor: null, cx: 1, modo: state.v.modo };
     } catch (e) { if (e.message !== 'senha') toast('⚠ Não foi: ' + e.message, true); }
     b.textContent = 'Lançar venda';
     renderVendas();
@@ -411,7 +421,7 @@ function montarVendas() {
   $('#v-lista').onclick = async e => {
     const b = e.target.closest('[data-estorno]'); if (!b) return;
     const s = b.dataset.estorno, cx = Number(b.dataset.cx);
-    if (!confirm(`Desfazer a venda de ${cx} cx de ${curto(s)}? As caixas voltam para o estoque.`)) return;
+    if (!confirm(`Desfazer a venda de ${fmtCx(cx)} de ${curto(s)}? Volta para o estoque.`)) return;
     try { aplicar(await apiPost({ kind: 'venda', data: hoje(), sabor: s, caixas: -cx })); toast('Venda desfeita'); }
     catch (er) { if (er.message !== 'senha') toast('⚠ Não foi: ' + er.message, true); }
   };
@@ -419,20 +429,23 @@ function montarVendas() {
 
 function renderVendas() {
   if (!state.painel || !escritorio()) return;
-  chips($('#v-sabores'), s => { state.v.sabor = s; renderVendas(); }, s => s.estoque + ' cx');
+  chips($('#v-sabores'), s => { state.v.sabor = s; renderVendas(); }, s => fmtCx(s.estoque));
   $$('#v-sabores .fchip').forEach(b => b.classList.toggle('on', b.dataset.s === state.v.sabor));
-  $('#v-cx').textContent = state.v.cx;
-  $('#v-cx-sub').textContent = state.v.cx === 1 ? 'caixa' : `caixas · ${state.v.cx * CFG.unPorCaixa} gelos`;
+  const porUn = state.v.modo === 'un', q = state.v.cx;
+  $$('#v-modo button').forEach(b => b.classList.toggle('on', b.dataset.modo === state.v.modo));
+  $('#v-quick').innerHTML = (porUn ? [5, 10, 15, 20] : [5, 10, 20, 30]).map(n => `<button data-cxset="${n}">${n}</button>`).join('');
+  $('#v-cx').textContent = q;
+  $('#v-cx-sub').textContent = porUn ? (q === 1 ? 'unidade (gelo)' : 'unidades (gelos)') : (q === 1 ? 'caixa · 30 gelos' : `caixas · ${q * CFG.unPorCaixa} gelos`);
   $('#v-salvar').disabled = !state.v.sabor;
-  if (state.v.sabor) $('#v-salvar').textContent = `Lançar ${state.v.cx} cx de ${curto(state.v.sabor)}`;
+  if (state.v.sabor) $('#v-salvar').textContent = `Lançar ${q} ${porUn ? 'un' : 'cx'} de ${curto(state.v.sabor)}`;
   const vendas = (state.dias[hoje()] || { vendas: [] }).vendas.slice().reverse();
   const total = vendas.reduce((t, v) => t + v.caixas, 0);
-  $('#v-total').textContent = total + ' cx';
+  $('#v-total').textContent = fmtCx(total);
   // vendas desfeitas (negativas) não podem ser desfeitas de novo
   $('#v-lista').innerHTML = !vendas.length ? '<div class="empty">Nenhuma venda lançada hoje.</div>' : `
-    <table class="t"><thead><tr><th>Hora</th><th>Sabor</th><th class="r">Caixas</th><th></th></tr></thead><tbody>
+    <table class="t"><thead><tr><th>Hora</th><th>Sabor</th><th class="r">Qtd</th><th></th></tr></thead><tbody>
     ${vendas.map(v => `<tr><td class="num">${esc(v.hora)}</td><td><span class="dot" style="background:${cor(v.sabor)}"></span> ${esc(curto(v.sabor))}</td>
-      <td class="r num ${v.caixas < 0 ? 'err-t' : ''}"><b>${v.caixas}</b>${v.caixas < 0 ? ' <small>(desfeita)</small>' : ''}</td>
+      <td class="r num ${v.caixas < 0 ? 'err-t' : ''}"><b>${fmtCx(v.caixas)}</b>${v.caixas < 0 ? ' <small>(desfeita)</small>' : ''}</td>
       <td>${v.caixas > 0 ? `<button class="link" data-estorno="${esc(v.sabor)}" data-cx="${v.caixas}">desfazer</button>` : ''}</td></tr>`).join('')}
     </tbody></table>`;
 }
@@ -459,7 +472,7 @@ function renderHistorico() {
   const p = state.periodo; if (!p) return;
   const dias = p.dias;
   const tp = dias.reduce((t, d) => t + d.produzido, 0), tv = dias.reduce((t, d) => t + d.vendido, 0);
-  $('#h-tot').textContent = `produzido ${tp} cx · vendido ${tv} cx`;
+  $('#h-tot').textContent = `produzido ${fmtCx(tp)} · vendido ${fmtCx(tv)}`;
   // gráfico de barras agrupadas (SVG)
   const W = 720, H = 220, pl = 34, pb = 26, max = Math.max(10, ...dias.map(d => Math.max(d.produzido, d.vendido)));
   const bw = (W - pl) / dias.length, y = v => H - pb - v / max * (H - pb - 10);
@@ -468,17 +481,17 @@ function renderHistorico() {
   dias.forEach((d, i) => {
     const x = pl + i * bw, w = Math.max(2, bw * .36);
     svg += `<rect x="${x + bw * .12}" y="${y(d.produzido)}" width="${w}" height="${H - pb - y(d.produzido)}" fill="#177245" rx="2"><title>${brData(d.data)}: produzido ${d.produzido} cx</title></rect>`;
-    svg += `<rect x="${x + bw * .12 + w + 2}" y="${y(d.vendido)}" width="${w}" height="${H - pb - y(d.vendido)}" fill="#0B6E8C" rx="2"><title>${brData(d.data)}: vendido ${d.vendido} cx</title></rect>`;
+    svg += `<rect x="${x + bw * .12 + w + 2}" y="${y(d.vendido)}" width="${w}" height="${H - pb - y(d.vendido)}" fill="#0B6E8C" rx="2"><title>${brData(d.data)}: vendido ${fmtCx(d.vendido)}</title></rect>`;
     if (dias.length <= 16 || i % Math.ceil(dias.length / 16) === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" font-size="10" text-anchor="middle" fill="#7A8899">${d.data.slice(8)}/${d.data.slice(5, 7)}</text>`;
   });
   $('#h-grafico').innerHTML = svg + '</svg>';
   $('#h-dias').innerHTML = `<table class="t"><thead><tr><th>Data</th><th class="r">Produzido</th><th class="r">Ciclos</th><th class="r">Vendido</th><th class="r">Saldo</th><th class="r">Jarra</th><th class="r">Pó</th></tr></thead><tbody>
     ${dias.slice().reverse().map(d => { const s = d.produzido - d.vendido; return `<tr class="click" data-dia="${d.data}"><td>${brData(d.data)}</td><td class="r num">${d.produzido} cx</td><td class="r num">${d.ciclos}</td>
-      <td class="r num">${d.vendido} cx</td><td class="r num ${s < 0 ? 'err-t' : s > 0 ? 'ok-t' : ''}">${s > 0 ? '+' : ''}${s}</td><td class="r num">${d.jarMl || 0} ml</td><td class="r num">${d.powderG || 0} g</td></tr>`; }).join('')}
+      <td class="r num">${fmtCx(d.vendido)}</td><td class="r num ${s < 0 ? 'err-t' : s > 0 ? 'ok-t' : ''}">${s > 0 ? '+' : ''}${fmtCx(s)}</td><td class="r num">${d.jarMl || 0} ml</td><td class="r num">${d.powderG || 0} g</td></tr>`; }).join('')}
     </tbody></table>`;
   const ps = p.porSabor, nomes = Object.keys(ps).sort((a, b) => ps[b].vendido - ps[a].vendido);
   $('#h-sabores').innerHTML = !nomes.length ? '<div class="empty">Sem movimento no período.</div>' : `<table class="t"><thead><tr><th>Sabor</th><th class="r">Produzido</th><th class="r">Vendido</th><th class="r">Diferença</th></tr></thead><tbody>
-    ${nomes.map(n => { const s = ps[n], d = s.produzido - s.vendido; return `<tr><td><span class="dot" style="background:${cor(n)}"></span> ${esc(curto(n))}</td><td class="r num">${s.produzido} cx</td><td class="r num">${s.vendido} cx</td><td class="r num ${d < 0 ? 'err-t' : ''}">${d > 0 ? '+' : ''}${d}</td></tr>`; }).join('')}</tbody></table>`;
+    ${nomes.map(n => { const s = ps[n], d = s.produzido - s.vendido; return `<tr><td><span class="dot" style="background:${cor(n)}"></span> ${esc(curto(n))}</td><td class="r num">${s.produzido} cx</td><td class="r num">${fmtCx(s.vendido)}</td><td class="r num ${d < 0 ? 'err-t' : ''}">${d > 0 ? '+' : ''}${fmtCx(d)}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 async function verDia(data) {
@@ -489,12 +502,12 @@ async function verDia(data) {
     const d = await apiGet('dia', { data });
     const linhas = [
       ...d.ciclos.map(c => ({ h: c.endTime, t: '🏭 Produção', s: c.flavor, cx: '+' + c.caixas, o: [c.operator, c.notes].filter(Boolean).join(' · ') })),
-      ...d.vendas.map(v => ({ h: v.hora, t: v.caixas < 0 ? '↩️ Venda desfeita' : '💰 Venda', s: v.sabor, cx: String(-v.caixas).replace(/^(\d)/, '+$1'), o: '' })),
+      ...d.vendas.map(v => ({ h: v.hora, t: v.caixas < 0 ? '↩️ Venda desfeita' : '💰 Venda', s: v.sabor, cx: (v.caixas < 0 ? '+' : '') + fmtCx(-v.caixas), o: '' })),
       ...d.ajustes.map(a => ({ h: '', t: '🔧 Ajuste', s: a.sabor, cx: (a.caixas > 0 ? '+' : '') + a.caixas, o: a.motivo }))
     ].sort((a, b) => (a.h || '99').localeCompare(b.h || '99'));
     $('#h-detalhe').innerHTML = (!linhas.length ? '<div class="empty">Nada lançado neste dia.</div>' : `<table class="t"><thead><tr><th>Hora</th><th>O quê</th><th>Sabor</th><th class="r">Estoque</th><th>Obs.</th></tr></thead><tbody>
       ${linhas.map(l => `<tr><td class="num">${esc(l.h || '—')}</td><td>${l.t}</td><td><span class="dot" style="background:${cor(l.s)}"></span> ${esc(curto(l.s))}</td>
-        <td class="r num ${l.cx.startsWith('-') ? 'err-t' : 'ok-t'}"><b>${l.cx} cx</b></td><td><small>${esc(l.o)}</small></td></tr>`).join('')}</tbody></table>`)
+        <td class="r num ${l.cx.startsWith('-') ? 'err-t' : 'ok-t'}"><b>${/[a-z]/.test(l.cx) ? l.cx : l.cx + ' cx'}</b></td><td><small>${esc(l.o)}</small></td></tr>`).join('')}</tbody></table>`)
       + `<div class="cycle-preview">Desperdício: <b>${d.perda.jarMl} ml</b> na jarra · <b>${d.perda.powderG} g</b> de pó</div>`;
     $('#h-detalhe-sec').scrollIntoView({ behavior: 'smooth' });
   } catch (e) { $('#h-detalhe').innerHTML = '<div class="empty">Não carregou.</div>'; }
