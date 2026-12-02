@@ -35,6 +35,12 @@ window.APP_CONFIG = {
     'Abacaxi': '🍍', 'Brasil': '🇧🇷'
   },
 
+  /* Bolinha do símbolo: borda e fundo próprios (se não tiver aqui, usa a cor do sabor) */
+  estilos: {
+    'Bob': { borda: '#E53935', fundo: '#FFD60A' },
+    'Maracujá': { borda: '#111111', fundo: '#FDF1C2' }
+  },
+
   /* Cores dos sabores (o nome da esquerda é o da aba Cadastros, sem o "S.01 - ") */
   cores: {
     'Água de coco': '#E8DCC4', 'Morango': '#E74C3C', 'Maracujá': '#F4C724', 'Maçã Verde': '#8BC34A',

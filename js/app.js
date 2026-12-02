@@ -19,7 +19,11 @@ const simbolo = s => {
   const p = state && state.painel && state.painel.sabores && state.painel.sabores.find(x => x.nome === s);
   return (p && p.icone) || (CFG.icones || {})[curto(s)] || '🧊';
 };
-const ico = s => `<span class="fico" style="--c:${cor(s)}">${simbolo(s)}</span>`;
+const ico = s => {
+  const e = (CFG.estilos || {})[curto(s)] || {};
+  const borda = e.borda || cor(s), fundo = e.fundo ? `;--f:${e.fundo}` : '';
+  return `<span class="fico" style="--c:${borda}${fundo}">${simbolo(s)}</span>`;
+};
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const hmMin = hm => { if (!hm) return null; const [h, m] = hm.split(':').map(Number); return h * 60 + m; };
