@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0F1B2A" />
 <title>Boca Gelada — Produção e Estoque</title>
 <link rel="manifest" href="manifest.webmanifest" />
-<link rel="stylesheet" href="css/styles.css?v=4" />
+<link rel="stylesheet" href="css/styles.css?v=5" />
 </head>
 <body>
 
@@ -20,14 +20,14 @@
   </header>
 
   <nav class="tabs" id="tabs">
-    <button data-tab="estoque">📦 Estoque</button>
     <button data-tab="producao">🏭 Produção</button>
     <button data-tab="vendas" data-esc>💰 Vendas</button>
+    <button data-tab="estoque">📦 Estoque</button>
     <button data-tab="historico" data-esc>📅 Histórico</button>
   </nav>
 
   <!-- ============ ESTOQUE ============ -->
-  <div id="tab-estoque" class="tab">
+  <div id="tab-estoque" class="tab" hidden>
     <section>
       <div id="produzir" class="produzir">—</div>
     </section>
@@ -57,10 +57,10 @@
   </div>
 
   <!-- ============ PRODUÇÃO (GD) ============ -->
-  <div id="tab-producao" class="tab" hidden>
+  <div id="tab-producao" class="tab">
     <div class="row2" style="margin-top:14px">
       <div class="field"><label>Data</label><input type="date" id="p-data" /></div>
-      <div class="field"><label>Operador</label><input type="text" id="p-operador" placeholder="Seu nome" /></div>
+      <div class="field"><label>Operador</label><select id="p-operador"></select></div>
     </div>
     <div class="field" style="margin-top:10px"><label>Turno</label><div class="seg" id="p-turno"></div></div>
 
@@ -188,7 +188,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="config.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="config.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>

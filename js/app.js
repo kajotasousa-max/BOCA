@@ -34,7 +34,7 @@ const state = {
   nivel: null,
   painel: null,
   dias: {},                                   // data → { ciclos, vendas, ajustes, perda }
-  tab: 'estoque',
+  tab: 'producao',
   p: { sabor: null, formas: CFG.formasPorCiclo },
   v: { sabor: null, cx: 1 },
   header: local.get('header', { operador: '', turno: '' }),
@@ -248,7 +248,9 @@ function chips(el, onPick, extra) {
 function montarProducao() {
   $('#p-data').value = hoje();
   $('#p-data').onchange = () => { $('#p-inicio').value = ''; $('#p-fim').value = ''; atualizar(); };
-  $('#p-operador').value = state.header.operador || '';
+  const ops = CFG.operadores || [];
+  $('#p-operador').innerHTML = '<option value="">Escolha seu nome</option>' + ops.map(n => `<option>${esc(n)}</option>`).join('');
+  $('#p-operador').value = ops.indexOf(state.header.operador) >= 0 ? state.header.operador : '';
   $('#p-operador').onchange = () => { state.header.operador = $('#p-operador').value.trim(); local.set('header', state.header); };
   $('#p-turno').innerHTML = CFG.turnos.map(t => `<button data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#p-turno').onclick = e => {
@@ -300,6 +302,7 @@ function preview() {
 }
 
 async function salvarCiclo() {
+  if (!state.header.operador) return toast('Escolha o operador.', true);
   if (!state.p.sabor) return toast('Escolha o sabor.', true);
   const fim = $('#p-fim').value || agoraHM();
   const ultimo = diaP().ciclos.slice().sort((a, b) => (a.endTime || '').localeCompare(b.endTime || '')).pop();

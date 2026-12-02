@@ -24,6 +24,9 @@ window.APP_CONFIG = {
 
   turnos: ['1º turno', '2º turno'],
 
+  /* Operadores (lista do campo Operador na Produção) */
+  operadores: ['Gabriel', 'Igor', 'Matheus', 'Danilo', 'Warley', 'Gladistone', 'Lenice'],
+
   /* Cores dos sabores (o nome da esquerda é o da aba Cadastros, sem o "S.01 - ") */
   cores: {
     'Água de coco': '#E8DCC4', 'Morango': '#E74C3C', 'Maracujá': '#F4C724', 'Maçã Verde': '#8BC34A',
